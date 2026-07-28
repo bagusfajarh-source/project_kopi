@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-amber-50/50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waroeng Kopi Nusantara - Order & Multi Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kopi: {
+                            50: '#fdfbf7',
+                            100: '#f7f2e8',
+                            200: '#eee3cb',
+                            400: '#d9a76a',
+                            500: '#b87d3b',
+                            600: '#8c5923',
+                            800: '#4a2c11',
+                            900: '#2d1808',
+                        },
+                        daun: {
+                            500: '#16a34a',
+                            600: '#15803d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-full flex flex-col justify-between max-w-md mx-auto bg-amber-50/30 border-x border-amber-200/60 shadow-xl relative font-sans">
+
+    <!-- HEADER / TOP BAR -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-amber-200/70 p-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-kopi-500 to-kopi-800 flex items-center justify-center text-amber-100 font-bold shadow-md shadow-kopi-600/20">
+                <i data-lucide="cup-soda" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg leading-tight text-kopi-900 flex items-center gap-1.5">
+                    Kopi Nusantara
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-daun-500 animate-pulse"></span>
+                </h1>
+                <p class="text-xs text-kopi-600 font-medium flex items-center gap-1">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-kopi-500"></i>
+                    <span id="table-number-display" class="font-bold text-kopi-800 bg-amber-100 px-1.5 py-0.5 rounded">Meja #05</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-1.5">
+            <button id="history-header-btn" onclick="openHistoryModal()" class="relative p-2 rounded-xl bg-amber-100 text-kopi-800 hover:bg-amber-200 transition font-bold text-xs flex items-center gap-1.5">
+                <i data-lucide="receipt" class="w-4 h-4 text-kopi-700"></i>
+                <span>Pesanan Saya</span>
+                <span id="active-orders-count" class="hidden bg-rose-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+            </button>
+            <button onclick="toggleInfoModal()" class="p-2 rounded-xl bg-amber-100/70 text-kopi-800 hover:bg-amber-200 transition">
+                <i data-lucide="info" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+<!-- BANNER PESANAN AKTIF -->
+    <div id="active-order-banner" class="hidden bg-gradient-to-r from-amber-700 to-kopi-900 text-white px-4 py-2.5 shadow-md flex items-center justify-between z-20">
+        <div class="flex items-center gap-2.5">
+            <i data-lucide="clock" class="w-4 h-4 animate-spin text-amber-300"></i>
+            <div>
+                <p class="text-xs font-bold leading-none">Status Pesanan Aktif</p>
+                <p id="banner-status-text" class="text-[10px] text-amber-200 mt-0.5">Memuat riwayat...</p>
+            </div>
+        </div>
+        <button onclick="openHistoryModal()" class="bg-amber-400 text-kopi-900 font-extrabold px-3 py-1 rounded-lg text-[11px] hover:bg-amber-300 shadow">
+            Cek Status
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 overflow-y-auto pb-28">
+        
+        <!-- BANNER PROMO KAFE INDONESIA -->
+        <div class="p-4">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-kopi-800 via-kopi-900 to-kopi-800 text-amber-50 p-4 shadow-lg shadow-kopi-900/10 border border-kopi-600/30">
+                <div class="absolute right-[-10px] bottom-[-10px] opacity-15">
+                    <i data-lucide="coffee" class="w-36 h-36 text-amber-200"></i>
+                </div>
+                <div class="relative z-10">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-400 text-kopi-900 uppercase tracking-wider">
+                        ⚡ Quick Order System
+                    </span>
+                    <h2 class="text-lg font-bold mt-2 leading-snug">Monggo Dipesan, Kak! ☕</h2>
+                    <p class="text-xs text-amber-200/90 mt-1 max-w-[85%] leading-relaxed">
+                        Pilih menu kopi khas racikan lokal, otomatis langsung diteruskan ke barista dapur kami.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY NAV -->
+        <div class="sticky top-[73px] z-20 bg-amber-50/95 backdrop-blur-md py-2.5 px-4 border-b border-amber-200/60">
+            <div class="flex gap-2 overflow-x-auto no-scrollbar" id="category-list">
+                <!-- Dynamic categories -->
+            </div>
+        </div>
+
+        <!-- MENU ITEMS GRID -->
+        <div class="p-4 grid grid-cols-1 gap-3.5" id="menu-grid">
+            <!-- Dynamic menu -->
+        </div>
+    </main>
+
+    <!-- FLOATING CART BUTTON -->
+    <div id="cart-bar" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-gradient-to-t from-amber-50 via-amber-50/90 to-transparent z-30 transform translate-y-full transition-transform duration-300">
+        <button onclick="openCartModal()" class="w-full bg-gradient-to-r from-kopi-600 to-kopi-800 hover:from-kopi-700 hover:to-kopi-900 text-white font-bold py-3.5 px-4 rounded-2xl shadow-xl shadow-kopi-800/25 flex items-center justify-between transition-all active:scale-[0.98]">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    <span id="cart-count-badge" class="absolute -top-2 -right-2 bg-amber-400 text-kopi-900 text-xs font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-kopi-800">0</span>
+                </div>
+                <div class="text-left">
+                    <p class="text-[10px] text-amber-200 uppercase font-bold tracking-wider">Total Pesanan Baru</p>
+                    <p id="cart-total-price" class="text-base font-extrabold text-white">Rp 0</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 bg-white/15 py-1.5 px-3 rounded-xl text-xs font-semibold backdrop-blur-sm">
+                <span>Lihat Keranjang</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
+        </button>
+    </div>
+<!-- MODAL CUSTOMIZE MENU -->
+    <div id="customize-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-end justify-center">
+        <div class="bg-white rounded-t-3xl p-5 w-full max-w-md max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200 border-t border-amber-200">
+            <div class="flex justify-between items-center pb-3 border-b border-amber-100">
+                <h3 id="modal-item-title" class="font-bold text-lg text-kopi-900">Detail Pesanan</h3>
+                <button onclick="closeCustomizeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="py-4">
+                <img id="modal-item-img" src="" alt="[attachment_0](attachment)" class="w-full h-48 object-cover rounded-2xl mb-4 border border-amber-100 shadow-inner">
+                <p id="modal-item-desc" class="text-xs text-slate-600 mb-4 leading-relaxed"></p>
+                
+                <!-- Sweetness Level Option -->
+                <div id="option-sweetness-container" class="mb-4">
+                    <label class="block text-xs font-bold text-kopi-800 uppercase tracking-wider mb-2">Tingkat Manis (Gula Aren)</label>
+                    <div class="grid grid-cols-3 gap-2" id="sweetness-options">
+                        <button type="button" onclick="selectSweetness(this, 'Manis Normal')" class="opt-sweetness p-2.5 text-xs rounded-xl border-2 border-kopi-500 bg-amber-50 text-kopi-800 font-bold">Normal</button>
+                        <button type="button" onclick="selectSweetness(this, 'Sedikit Manis')" class="opt-sweetness p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium">Sedikit (50%)</button>
+                        <button type="button" onclick="selectSweetness(this, 'Tanpa Gula')" class="opt-sweetness p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium">Tanpa Gula</button>
+                    </div>
+                </div>
+
+                <!-- Temperature / Ice Option -->
+                <div id="option-ice-container" class="mb-4">
+                    <label class="block text-xs font-bold text-kopi-800 uppercase tracking-wider mb-2">Sajian</label>
+                    <div class="grid grid-cols-2 gap-2" id="ice-options">
+                        <button type="button" onclick="selectIce(this, 'Pakai Es (Dingin)')" class="opt-ice p-2.5 text-xs rounded-xl border-2 border-kopi-500 bg-amber-50 text-kopi-800 font-bold">Pakai Es (Dingin)</button>
+                        <button type="button" onclick="selectIce(this, 'Hangat / Panas')" class="opt-ice p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium">Hangat / Panas</button>
+                    </div>
+                </div>
+
+                <!-- Notes Input -->
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-kopi-800 uppercase tracking-wider mb-2">Catatan Khusus Barista / Dapur</label>
+                    <textarea id="modal-item-notes" placeholder="Contoh: Sedikit es, pisahkan sambal, ekstra sedotan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-kopi-500 focus:bg-white h-20 resize-none"></textarea>
+                </div>
+
+                <!-- Quantity Control -->
+                <div class="flex items-center justify-between pt-3 border-t border-amber-100 mb-6">
+                    <span class="text-xs font-bold text-kopi-800 uppercase tracking-wider">Jumlah Porsi</span>
+                    <div class="flex items-center gap-3 bg-slate-100 border border-slate-200 rounded-xl p-1">
+                        <button onclick="updateModalQty(-1)" class="w-8 h-8 rounded-lg bg-white text-slate-700 shadow-sm flex items-center justify-center font-bold active:scale-95">
+                            <i data-lucide="minus" class="w-4 h-4"></i>
+                        </button>
+                        <span id="modal-item-qty" class="font-extrabold text-slate-800 px-2 text-sm">1</span>
+                        <button onclick="updateModalQty(1)" class="w-8 h-8 rounded-lg bg-kopi-600 text-white shadow-sm flex items-center justify-center font-bold active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="saveModalToCart()" class="w-full bg-gradient-to-r from-kopi-600 to-kopi-700 hover:from-kopi-700 hover:to-kopi-800 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-kopi-600/20 flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span id="modal-add-btn-text">Masukkan Keranjang - Rp 0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CART & CHECKOUT -->
+    <div id="cart-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-end justify-center">
+        <div class="bg-white rounded-t-3xl p-5 w-full max-w-md max-h-[90vh] flex flex-col animate-in slide-in-from-bottom duration-200 border-t border-amber-200">
+            <div class="flex justify-between items-center pb-3 border-b border-amber-100 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-kopi-600"></i>
+                    <h3 class="font-bold text-lg text-kopi-900">Keranjang Baru</h3>
+                </div>
+                <button onclick="closeCartModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto py-4 space-y-3">
+                <!-- Dynamic Items -->
+            </div>
+
+            <!-- Customer Details Form -->
+            <div class="border-t border-amber-100 pt-4 flex-shrink-0 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-kopi-800 mb-1">Nama Pemesan / Panggilan <span class="text-rose-500">*</span></label>
+                    <input type="text" id="customer-name" placeholder="Masukkan nama Anda (cth: Mas Budi)" class="w-full bg-amber-50/50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-kopi-500 focus:bg-white font-medium">
+                </div>
+
+                <!-- Price Breakdown -->
+                <div class="bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200/80 space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span id="summary-subtotal" class="font-semibold">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>PB1 / Pajak Resto (10%)</span>
+                        <span id="summary-tax" class="font-semibold">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-kopi-900 font-extrabold pt-2 border-t border-amber-200 text-sm">
+                        <span>Total Pembayaran</span>
+                        <span id="summary-total" class="text-kopi-600">Rp 0</span>
+                    </div>
+                </div>
+<!-- Submit Button WhatsApp -->
+                <button onclick="checkoutToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                    <span>Kirim Pesanan via WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RIWAYAT MULTI-PESANAN (HISTORI LENGKAP) -->
+    <div id="history-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md hidden flex items-end justify-center">
+        <div class="bg-white rounded-t-3xl p-5 w-full max-w-md max-h-[92vh] flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-amber-200">
+            
+            <div class="flex justify-between items-center pb-3 border-b border-amber-100 flex-shrink-0">
+                <div>
+                    <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full uppercase tracking-wider">Multi-Order History</span>
+                    <h3 class="font-extrabold text-base text-kopi-900 mt-0.5">Riwayat Pesanan Meja Ini</h3>
+                </div>
+                <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- List Multi-Order Card -->
+            <div id="history-orders-container" class="flex-1 overflow-y-auto py-4 space-y-4">
+                <!-- Dynamic Order Cards -->
+            </div>
+
+            <div class="pt-2 border-t border-amber-100 flex-shrink-0">
+                <button onclick="closeHistoryModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+                    Tutup & Pesan Menu Lain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL & STATUS PELACAKAN PER ORDER -->
+    <div id="tracker-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md hidden flex items-end justify-center">
+        <div class="bg-white rounded-t-3xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto flex flex-col animate-in slide-in-from-bottom duration-300 border-t border-amber-200">
+            
+            <div class="flex justify-between items-center pb-3 border-b border-amber-100 flex-shrink-0">
+                <div>
+                    <button onclick="backToHistory()" class="text-xs font-bold text-kopi-600 flex items-center gap-1 mb-1 hover:underline">
+                        <i data-lucide="arrow-left" class="w-3 h-3"></i> Kembali ke Riwayat
+                    </button>
+                    <h3 class="font-extrabold text-base text-kopi-900" id="track-order-title">Lacak Order #WKN-000</h3>
+                </div>
+                <button onclick="closeTrackerModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="py-4 space-y-4">
+                
+                <!-- BANNER PERINGATAN KALO STOK HABIS (FITUR BARU) -->
+                <div id="out-of-stock-alert" class="hidden bg-rose-50 border border-rose-200 p-3.5 rounded-2xl text-rose-900 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 animate-bounce"></i>
+                        <h4 class="font-extrabold text-xs">Pemberitahuan Stok Kosong!</h4>
+                    </div>
+                    <p class="text-[11px] text-rose-700 leading-relaxed">
+                        Maaf Kak, item <strong id="out-of-stock-item-name" class="underline">"Kopi Tubruk Gayo"</strong> saat ini kehabisan stok di dapur. Silakan pilih opsi solusi di bawah:
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button onclick="openRefundForm()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-2.5 rounded-xl text-[11px] shadow">
+                            💸 Minta Refund Uang
+                        </button>
+                        <button onclick="closeTrackerModal()" class="bg-white border border-rose-300 text-rose-900 font-bold py-2 px-2.5 rounded-xl text-[11px]">
+                            🔄 Tukar Menu Lain
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ID Pesanan & Tanggal -->
+                <div class="bg-amber-50/80 p-3 rounded-2xl border border-amber-200/80 flex justify-between items-center text-xs">
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase">Nomor Pesanan</p>
+                        <p id="track-order-id" class="font-extrabold text-kopi-900 text-sm">WKN-20260728-1234</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] text-slate-500 font-semibold uppercase">Total Bayar</p>
+                        <p id="track-amount" class="font-extrabold text-kopi-800 bg-white px-2 py-0.5 rounded-md border border-amber-200">Rp 0</p>
+                    </div>
+                </div>
+
+                <!-- VISUAL TIMELINE TAHAPAN WORKFLOW (N8N INTEGRATION) -->
+                <div class="space-y-4 relative before:absolute before:inset-0 before:left-4 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                    
+                    <!-- Tahap 1: Menunggu Pembayaran -->
+                    <div id="step-1" class="relative flex items-start gap-3 pl-1 transition-all">
+                        <div class="step-icon w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white shadow">
+                            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 bg-amber-50/50 p-3 rounded-2xl border border-amber-200">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-xs text-kopi-900">1. Menunggu Pembayaran QRIS</h4>
+                                <span class="step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">PENDING</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                Bot n8n mengirim QRIS ke WA Anda. Silakan selesaikan pembayaran.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tahap 2: Pembayaran Berhasil -->
+                    <div id="step-2" class="relative flex items-start gap-3 pl-1 opacity-40 transition-all">
+                        <div class="step-icon w-7 h-7 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-xs text-slate-700">2. Pembayaran Terverifikasi</h4>
+                                <span class="step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">MENUNGGU</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Webhook n8n telah mendeteksi pembayaran lunas dari PostgreSQL.
+                            </p>
+                        </div>
+                    </div>
+<!-- Tahap 3: Dapur Memasak / Meracik -->
+                    <div id="step-3" class="relative flex items-start gap-3 pl-1 opacity-40 transition-all">
+                        <div class="step-icon w-7 h-7 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white">
+                            <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-xs text-slate-700">3. Diproses Dapur & Barista</h4>
+                                <span class="step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">MENUNGGU</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Thermal printer dapur telah mencetak nota. Pesanan sedang diracik! ☕
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tahap 4: Siap Disajikan -->
+                    <div id="step-4" class="relative flex items-start gap-3 pl-1 opacity-40 transition-all">
+                        <div class="step-icon w-7 h-7 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-bold text-xs text-slate-700">4. Siap Diantar Ke Meja</h4>
+                                <span class="step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">MENUNGGU</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Waiter kami sedang mengantarkan hidangan ke meja Anda.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- PANEL KONTROL DEMO STATUS (UNTUK PENGUJIAN) -->
+                <div class="bg-amber-100/60 p-3 rounded-2xl border border-amber-200 space-y-2">
+                    <p class="text-[10px] text-kopi-800 font-bold uppercase tracking-wider text-center">🛠️ Panel Simulasi Status (Trigger n8n)</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="simulateNextStep()" class="bg-kopi-800 hover:bg-kopi-900 text-white font-bold py-2 px-2 rounded-xl text-[11px] transition">
+                            ▶️ Next Step Status
+                        </button>
+                        <button onclick="simulateStockOut()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-2 rounded-xl text-[11px] transition">
+                            ⚠️ Simulasikan Stok Kosong
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="closeTrackerModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">
+                        Kembali Ke Menu Utama
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM REFUND (FITUR BARU) -->
+    <div id="refund-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-rose-200 rounded-3xl p-5 w-full max-w-sm text-left shadow-2xl">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-rose-100">
+                <h3 class="font-bold text-sm text-rose-900 flex items-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-rose-600"></i> Pengajuan Refund Otomatis
+                </h3>
+                <button onclick="closeRefundModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                Dana pembayaran akan dikembalikan secara otomatis oleh bot n8n melalui transfer bank / E-wallet pilihan Anda:
+            </p>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Pilih Bank / E-Wallet</label>
+                    <select id="refund-method" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-medium focus:border-rose-500 focus:outline-none">
+                        <option value="DANA">DANA</option>
+                        <option value="GOPAY">GoPay</option>
+                        <option value="OVO">OVO</option>
+                        <option value="BCA">Bank BCA</option>
+                        <option value="MANDIRI">Bank Mandiri</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nomor Rekening / No. HP E-Wallet</label>
+                    <input type="number" id="refund-acc-number" placeholder="Contoh: 081234567890" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-medium focus:border-rose-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nama Pemilik Rekening</label>
+                    <input type="text" id="refund-acc-name" placeholder="Nama sesuai rekening" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 font-medium focus:border-rose-500 focus:outline-none">
+                </div>
+
+                <button onclick="submitRefund()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-rose-600/20 transition mt-2">
+                    Kirim Pengajuan Refund via WA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ARCHITECTURE / INFO TECH -->
+    <div id="info-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-amber-100 rounded-3xl p-5 w-full max-w-sm text-left shadow-2xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-sm text-kopi-900 flex items-center gap-2">
+                    <i data-lucide="cpu" class="w-4 h-4 text-kopi-600"></i> Sistem Integrasi n8n
+                </h3>
+                <button onclick="toggleInfoModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+                <p>Aplikasi web ini terhubung langsung dengan alur otomatisasi kedai kopi modern:</p>
+                <ul class="list-disc list-inside space-y-1 text-slate-500">
+                    <li><strong class="text-kopi-800">WAHA Gateway:</strong> Target No: 081395537887.</li>
+                    <li><strong class="text-kopi-800">n8n Engine:</strong> Menghitung total & simpan ke DB.</li>
+                    <li><strong class="text-kopi-800">PostgreSQL:</strong> Rekap histori transaksi kafe.</li>
+                    <li><strong class="text-kopi-800">Auto Refund & Stock-Out API:</strong> Terintegrasi.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const CONFIG = {
+            whatsappAdminNumber: "6281395537887", 
+            cafeName: "Waroeng Kopi Nusantara",
+            taxRate: 0.10 
+        };
+
+        const CATEGORIES = [
+            { id: 'all', name: 'Semua Menu', icon: 'layout-grid' },
+            { id: 'coffee', name: 'Kopi Racik', icon: 'coffee' },
+            { id: 'non-coffee', name: 'Segaran Non-Kopi', icon: 'cup-soda' },
+            { id: 'food', name: 'Makanan Berat', icon: 'utensils' },
+            { id: 'snack', name: 'Jajanan Pasar', icon: 'cookie' }
+        ];
+
+        const MENU_ITEMS = [
+            {
+                id: 1,
+                name: "Kopi Susu Aren Nusantara",
+                category: "coffee",
+                price: 20000,
+                desc: "Espresso robusta Lampung dipadu susu segar dan gula aren asli Tuban.",
+                image: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80",
+                hasOptions: true
+            },
+            {
+                id: 2,
+                name: "Kopi Tubruk Gayo",
+                category: "coffee",
+                price: 18000,
+                desc: "Seduhan biji kopi Arabika Gayo khas Aceh dengan aroma rempah manis alami.",
+                image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=500&q=80",
+                hasOptions: true
+            },
+            {
+                id: 3,
+                name: "Es Pandan Latte",
+                category: "non-coffee",
+                price: 22000,
+                desc: "Minuman susu dengan ekstrak daun pandan wangi dan sirup vanila lembut.",
+                image: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80",
+                hasOptions: true
+            },
+            {
+                id: 4,
+                name: "Nasi Goreng Kampung",
+                category: "food",
+                price: 28000,
+                desc: "Nasi goreng bumbu terasi khas Jawa dengan suwiran ayam, telur, dan kerupuk.",
+                image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=500&q=80",
+                hasOptions: false
+            },
+            {
+                id: 5,
+                name: "Ayam Geprek Sambal Korek",
+                category: "food",
+                price: 30000,
+                desc: "Ayam goreng renyah digeprek dengan sambal bawang pedas gurih & nasi hangat.",
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80",
+                hasOptions: false
+            },
+            {
+                id: 6,
+                name: "Pisang Goreng Keju Aren",
+                category: "snack",
+                price: 16000,
+                desc: "Pisang raja goreng krispi dengan parutan keju melimpah & siraman gula aren.",
+                image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80",
+                hasOptions: false
+            }
+        ];
+
+        // STATE MANAGEMENT
+        let currentCategory = 'all';
+        let cart = [];
+        let selectedItem = null;
+        let selectedSweetness = 'Manis Normal';
+        let selectedIce = 'Pakai Es (Dingin)';
+        let modalQty = 1;
+        let tableNumber = "05";
+
+        // MULTI-ORDER HISTORY DATA
+        let orderHistoryList = [];
+        let activeTrackingOrderId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('table')) {
+                tableNumber = urlParams.get('table');
+            }
+            document.getElementById('table-number-display').innerText = `Meja #${tableNumber}`;
+
+            renderCategories();
+            renderMenu();
+            lucide.createIcons();
+        });
+
+        function renderCategories() {
+            const container = document.getElementById('category-list');
+            container.innerHTML = CATEGORIES.map(cat => 
+                `<button onclick="setCategory('${cat.id}')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${currentCategory === cat.id ? 'bg-kopi-800 text-white shadow-md shadow-kopi-800/20' : 'bg-white border border-amber-200/80 text-kopi-800 hover:bg-amber-100/50'}">
+                    <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+                    <span>${cat.name}</span>
+                </button>`
+            ).join('');
+            lucide.createIcons();
+        }
+
+        function setCategory(catId) {
+            currentCategory = catId;
+            renderCategories();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-grid');
+            const filteredItems = currentCategory === 'all' 
+                ? MENU_ITEMS 
+                : MENU_ITEMS.filter(item => item.category === currentCategory);
+            container.innerHTML = filteredItems.map(item => 
+                `<div class="bg-white border border-amber-200/70 rounded-2xl p-3 flex gap-3 shadow-sm hover:shadow-md hover:border-amber-300 transition">
+                    <img src="${item.image}" alt="${item.name}" class="w-24 h-24 rounded-xl object-cover border border-amber-100 flex-shrink-0">
+                    <div class="flex flex-col justify-between flex-1">
+                        <div>
+                            <h3 class="font-bold text-sm text-kopi-900 leading-tight">${item.name}</h3>
+                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="font-extrabold text-sm text-kopi-800">Rp ${item.price.toLocaleString('id-ID')}</span>
+                            <button onclick="openCustomizeModal(${item.id})" class="bg-amber-100 hover:bg-kopi-600 text-kopi-800 hover:text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1 transition active:scale-95">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Pesan</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>`
+            ).join('');
+            lucide.createIcons();
+        }
+
+        function openCustomizeModal(itemId) {
+            selectedItem = MENU_ITEMS.find(i => i.id === itemId);
+            modalQty = 1;
+            selectedSweetness = 'Manis Normal';
+            selectedIce = 'Pakai Es (Dingin)';
+
+            document.getElementById('modal-item-title').innerText = selectedItem.name;
+            document.getElementById('modal-item-img').src = selectedItem.image;
+            document.getElementById('modal-item-desc').innerText = selectedItem.desc;
+            document.getElementById('modal-item-notes').value = '';
+            document.getElementById('modal-item-qty').innerText = modalQty;
+
+            const sweetnessCont = document.getElementById('option-sweetness-container');
+            const iceCont = document.getElementById('option-ice-container');
+            
+            if (selectedItem.hasOptions) {
+                sweetnessCont.classList.remove('hidden');
+                iceCont.classList.remove('hidden');
+            } else {
+                sweetnessCont.classList.add('hidden');
+                iceCont.classList.add('hidden');
+            }
+
+            resetOptionButtons();
+            updateModalPriceText();
+
+            document.getElementById('customize-modal').classList.remove('hidden');
+        }
+
+        function closeCustomizeModal() {
+            document.getElementById('customize-modal').classList.add('hidden');
+        }
+
+        function updateModalQty(delta) {
+            if (modalQty + delta >= 1) {
+                modalQty += delta;
+                document.getElementById('modal-item-qty').innerText = modalQty;
+                updateModalPriceText();
+            }
+        }
+
+        function updateModalPriceText() {
+            const total = selectedItem.price * modalQty;
+            document.getElementById('modal-add-btn-text').innerText = `Masukkan Keranjang - Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function selectSweetness(btn, val) {
+            selectedSweetness = val;
+            document.querySelectorAll('.opt-sweetness').forEach(b => {
+                b.className = "opt-sweetness p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium";
+            });
+            btn.className = "opt-sweetness p-2.5 text-xs rounded-xl border-2 border-kopi-500 bg-amber-50 text-kopi-800 font-bold";
+        }
+        function selectIce(btn, val) {
+            selectedIce = val;
+            document.querySelectorAll('.opt-ice').forEach(b => {
+                b.className = "opt-ice p-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium";
+            });
+            btn.className = "opt-ice p-2.5 text-xs rounded-xl border-2 border-kopi-500 bg-amber-50 text-kopi-800 font-bold";
+        }
+
+        function resetOptionButtons() {
+            const sweetBtns = document.querySelectorAll('.opt-sweetness');
+            if (sweetBtns.length > 0) selectSweetness(sweetBtns[0], 'Manis Normal');
+
+            const iceBtns = document.querySelectorAll('.opt-ice');
+            if (iceBtns.length > 0) selectIce(iceBtns[0], 'Pakai Es (Dingin)');
+        }
+
+        function saveModalToCart() {
+            const notes = document.getElementById('modal-item-notes').value.trim();
+            let optionsText = "";
+
+            if (selectedItem.hasOptions) {
+                optionsText = `${selectedIce}, ${selectedSweetness}`;
+            }
+
+            const cartItem = {
+                cartId: Date.now(),
+                item: selectedItem,
+                qty: modalQty,
+                options: optionsText,
+                notes: notes,
+                totalPrice: selectedItem.price * modalQty
+            };
+
+            cart.push(cartItem);
+            closeCustomizeModal();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartBar = document.getElementById('cart-bar');
+            const totalItems = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            const subtotal = cart.reduce((acc, curr) => acc + curr.totalPrice, 0);
+
+            if (cart.length > 0) {
+                cartBar.classList.remove('translate-y-full');
+            } else {
+                cartBar.classList.add('translate-y-full');
+            }
+
+            document.getElementById('cart-count-badge').innerText = totalItems;
+            document.getElementById('cart-total-price').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+        }
+
+        function openCartModal() {
+            renderCartItems();
+            calculateCartTotals();
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cart-items-container');
+            
+            if (cart.length === 0) {
+                container.innerHTML = 
+                    `<div class="text-center py-8 text-slate-400">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto mb-2 opacity-30"></i>
+                        <p class="text-xs">Keranjang Anda masih kosong nih</p>
+                    </div>`
+                ;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = cart.map(ci => 
+                `<div class="bg-amber-50/50 p-3 rounded-2xl border border-amber-200/60 flex items-center justify-between gap-2">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-xs text-kopi-900">${ci.item.name}</h4>
+                        ${ci.options ? `<p class="text-[10px] text-kopi-600 font-semibold">${ci.options}</p>` : ''}
+                        ${ci.notes ? `<p class="text-[10px] text-slate-500 italic">" ${ci.notes} "</p>` : ''}
+                        <p class="text-xs font-bold text-slate-700 mt-1">Rp ${ci.totalPrice.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold text-kopi-800 bg-white px-2 py-1 rounded-lg border border-amber-200">x${ci.qty}</span>
+                        <button onclick="removeFromCart(${ci.cartId})" class="text-slate-400 hover:text-rose-500 p-1">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>`
+            ).join('');
+            lucide.createIcons();
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(c => c.cartId !== cartId);
+            renderCartItems();
+            calculateCartTotals();
+            updateCartUI();
+
+            if (cart.length === 0) {
+                closeCartModal();
+            }
+        }
+
+        function calculateCartTotals() {
+            const subtotal = cart.reduce((acc, curr) => acc + curr.totalPrice, 0);
+            const tax = subtotal * CONFIG.taxRate;
+            const total = subtotal + tax;
+
+            document.getElementById('summary-subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('summary-tax').innerText = `Rp ${tax.toLocaleString('id-ID')}`;
+            document.getElementById('summary-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        // CHECKOUT & SIMPAN KE MULTI-ORDER HISTORY
+        function checkoutToWhatsApp() {
+            const customerName = document.getElementById('customer-name').value.trim();
+            if (!customerName) {
+                alert("Mohon isi nama Anda terlebih dahulu ya Kak!");
+                return;
+            }
+
+            const subtotal = cart.reduce((acc, curr) => acc + curr.totalPrice, 0);
+            const tax = subtotal * CONFIG.taxRate;
+            const total = subtotal + tax;
+
+            const dateStr = new Date().toISOString().slice(0,10).replace(/-/g,"");
+            const randomCode = Math.floor(1000 + Math.random() * 9000);
+            const orderId = `WKN-${dateStr}-${randomCode}`;
+
+            // Create Order Object
+            const newOrder = {
+                orderId: orderId,
+                table: tableNumber,
+                name: customerName,
+                items: [...cart],
+                subtotal: subtotal,
+                tax: tax,
+                total: total,
+                step: 1, // 1: QRIS, 2: Paid, 3: Kitchen, 4: Ready
+                isStockOut: false,
+                stockOutItemName: '',
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            // Push to Multi-Order History
+            orderHistoryList.unshift(newOrder); // Terbaru di atas
+            activeTrackingOrderId = orderId;
+
+            let waMessage = `*ORD_NEW* | ${orderId}\n`;
+            waMessage += `-----------------------------------\n`;
+            waMessage += `📍 *MEJA:* #${tableNumber}\n`;
+            waMessage += `👤 *NAMA:* ${customerName}\n`;
+            waMessage += `-----------------------------------\n`;
+            waMessage += `*PESANAN:*\n`;
+
+            cart.forEach((c, index) => {
+                waMessage += `${index + 1}. *${c.item.name}* (x${c.qty})\n`;
+                if (c.options) waMessage += `   └ Sajian: ${c.options}\n`;
+                if (c.notes) waMessage += `   └ Catatan: ${c.notes}\n`;
+                waMessage += `   └ Harga: Rp ${c.totalPrice.toLocaleString('id-ID')}\n`;
+            });
+
+            waMessage += `-----------------------------------\n`;
+            waMessage += `Subtotal: Rp ${subtotal.toLocaleString('id-ID')}\n`;
+            waMessage += `Pajak Resto (10%): Rp ${tax.toLocaleString('id-ID')}\n`;
+            waMessage += `*TOTAL BAYAR: Rp ${total.toLocaleString('id-ID')}*\n`;
+            waMessage += `-----------------------------------\n`;
+            waMessage += `_Order via Web ${CONFIG.cafeName}_`;
+
+            const encodedText = encodeURIComponent(waMessage);
+            const waUrl = `https://wa.me/${CONFIG.whatsappAdminNumber}?text=${encodedText}`;
+
+            window.open(waUrl, '_blank');
+
+            // Reset Cart & Update Header Counters
+            cart = [];
+            updateCartUI();
+            closeCartModal();
+            updateHistoryHeaderBadge();
+            
+            // Open History Modal directly
+            openHistoryModal();
+        }
+
+        // MULTI-ORDER HISTORY RENDER
+        function updateHistoryHeaderBadge() {
+            const badge = document.getElementById('active-orders-count');
+            const activeCount = orderHistoryList.length;
+            if (activeCount > 0) {
+                badge.innerText = activeCount;
+                badge.classList.remove('hidden');
+                document.getElementById('active-order-banner').classList.remove('hidden');
+                document.getElementById('banner-status-text').innerText = `${activeCount} Pesanan Tersimpan`;
+            } else {
+                badge.classList.add('hidden');
+                document.getElementById('active-order-banner').classList.add('hidden');
+            }
+        }
+
+        function openHistoryModal() {
+            renderHistoryCards();
+            document.getElementById('history-modal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+
+        function renderHistoryCards() {
+            const container = document.getElementById('history-orders-container');
+            
+            if (orderHistoryList.length === 0) {
+                container.innerHTML = 
+                    `<div class="text-center py-10 text-slate-400 space-y-2">
+                        <i data-lucide="receipt" class="w-12 h-12 mx-auto opacity-30"></i>
+                        <p class="text-xs font-semibold">Belum ada pesanan aktif di meja ini.</p>
+                    </div>`
+                ;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = orderHistoryList.map(ord => {
+                let statusBadge = "";
+                if (ord.isStockOut) {
+                    statusBadge = `<span class="bg-rose-100 text-rose-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-rose-200">⚠️ STOK HABIS</span>`;
+                } else if (ord.step === 1) {
+                    statusBadge = `<span class="bg-amber-100 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-200">BAYAR QRIS</span>`;
+                } else if (ord.step === 2) {
+                    statusBadge = `<span class="bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-blue-200">LUNAS</span>`;
+                } else if (ord.step === 3) {
+                    statusBadge = `<span class="bg-orange-100 text-orange-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-orange-200">DAPUR MERACIK</span>`;
+                } else {
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-200">SIAP DISAJIKAN</span>`;
+                }
+
+                return `
+                    <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80 shadow-sm space-y-2.5">
+                        <div class="flex justify-between items-start border-b border-amber-200/60 pb-2">
+                            <div>
+                                <p class="text-[10px] text-slate-500 font-bold uppercase">${ord.timestamp} WIB • ${ord.name}</p>
+                                <h4 class="font-extrabold text-sm text-kopi-900">${ord.orderId}</h4>
+                            </div>
+                            <div>${statusBadge}</div>
+                        </div>
+
+                        <!-- Item list preview -->
+                        <div class="space-y-1 text-xs text-slate-700">
+                            ${ord.items.map(i => 
+                                `<div class="flex justify-between">
+                                    <span>${i.item.name} <strong class="text-kopi-800">x${i.qty}</strong></span>
+                                    <span class="font-semibold">Rp ${i.totalPrice.toLocaleString('id-ID')}</span>
+                                </div>`
+                            ).join('')}
+                        </div>
+
+                        <div class="flex justify-between items-center pt-2 border-t border-amber-200/60">
+                            <span class="text-xs font-bold text-kopi-900">Total: Rp ${ord.total.toLocaleString('id-ID')}</span>
+                            <button onclick="openTrackerForOrder('${ord.orderId}')" class="bg-kopi-800 hover:bg-kopi-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow">
+                                <span>Lacak Status</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // TRACKER & REFUND HANDLERS
+        function openTrackerForOrder(orderId) {
+            activeTrackingOrderId = orderId;
+            const ord = orderHistoryList.find(o => o.orderId === orderId);
+            if (!ord) return;
+
+            document.getElementById('track-order-title').innerText = `Lacak Order #${ord.orderId}`;
+            document.getElementById('track-order-id').innerText = ord.orderId;
+            document.getElementById('track-amount').innerText = `Rp ${ord.total.toLocaleString('id-ID')}`;
+
+            // Handle Out-Of-Stock Banner
+            const stockAlert = document.getElementById('out-of-stock-alert');
+            if (ord.isStockOut) {
+                stockAlert.classList.remove('hidden');
+                document.getElementById('out-of-stock-item-name').innerText = ord.stockOutItemName || "Salah satu pesanan";
+            } else {
+                stockAlert.classList.add('hidden');
+            }
+
+            updateStepVisuals(ord.step);
+            closeHistoryModal();
+            document.getElementById('tracker-modal').classList.remove('hidden');
+        }
+
+        function closeTrackerModal() {
+            document.getElementById('tracker-modal').classList.add('hidden');
+        }
+
+        function backToHistory() {
+            closeTrackerModal();
+            openHistoryModal();
+        }
+
+        function updateStepVisuals(currentStep) {
+            for (let i = 1; i <= 4; i++) {
+                const stepElem = document.getElementById(`step-${i}`);
+                const iconElem = stepElem.querySelector('.step-icon');
+                const badgeElem = stepElem.querySelector('.step-badge');
+                
+                if (i < currentStep) {
+                    stepElem.className = "relative flex items-start gap-3 pl-1 opacity-100 transition-all";
+                    iconElem.className = "step-icon w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white shadow";
+                    badgeElem.className = "step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+                    badgeElem.innerText = "SELESAI";
+                } else if (i === currentStep) {
+                    stepElem.className = "relative flex items-start gap-3 pl-1 opacity-100 transition-all scale-[1.02]";
+                    iconElem.className = "step-icon w-7 h-7 rounded-full bg-kopi-600 text-white flex items-center justify-center text-xs font-bold z-10 ring-4 ring-amber-100 shadow animate-bounce";
+                    badgeElem.className = "step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 animate-pulse";
+                    badgeElem.innerText = "PROSES";
+                } else {
+                    stepElem.className = "relative flex items-start gap-3 pl-1 opacity-40 transition-all";
+                    iconElem.className = "step-icon w-7 h-7 rounded-full bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold z-10 ring-4 ring-white";
+                    badgeElem.className = "step-badge text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600";
+                    badgeElem.innerText = "MENUNGGU";
+                }
+            }
+        }
+
+        // SIMULATION DEMO CONTROLS
+        function simulateNextStep() {
+            const ord = orderHistoryList.find(o => o.orderId === activeTrackingOrderId);
+            if (!ord) return;
+
+            if (ord.step < 4) {
+                ord.step++;
+                updateStepVisuals(ord.step);
+            } else {
+                alert("Pesanan ini sudah selesai disajikan.");
+            }
+        }
+
+        function simulateStockOut() {
+            const ord = orderHistoryList.find(o => o.orderId === activeTrackingOrderId);
+            if (!ord) return;
+
+            ord.isStockOut = true;
+            ord.stockOutItemName = ord.items[0]?.item.name || "Menu Pilihan";
+            openTrackerForOrder(ord.orderId);
+        }
+
+        // REFUND FORM FUNCTIONS
+        function openRefundForm() {
+            document.getElementById('refund-modal').classList.remove('hidden');
+        }
+
+        function closeRefundModal() {
+            document.getElementById('refund-modal').classList.add('hidden');
+        }
+
+        function submitRefund() {
+            const method = document.getElementById('refund-method').value;
+            const accNum = document.getElementById('refund-acc-number').value.trim();
+            const accName = document.getElementById('refund-acc-name').value.trim();
+
+            if (!accNum || !accName) {
+                alert("Mohon lengkapi nomor rekening/E-wallet dan nama pemilik!");
+                return;
+            }
+
+            const ord = orderHistoryList.find(o => o.orderId === activeTrackingOrderId);
+
+            let waRefundMessage = `*REFUND_REQUEST* | ${ord ? ord.orderId : ''}\n`;
+            waRefundMessage += `-----------------------------------\n`;
+            waRefundMessage += `⚠️ *ALASAN:* Stok Item Kosong\n`;
+            waRefundMessage += `💳 *METODE:* ${method}\n`;
+            waRefundMessage += `🔢 *NO REK / HP:* ${accNum}\n`;
+            waRefundMessage += `👤 *A/N PEMILIK:* ${accName}\n`;
+            waRefundMessage += `-----------------------------------\n`;
+            waRefundMessage += `Mohon segera diproses via bot n8n / Kasir. Terima Kasih!`;
+
+            const encodedText = encodeURIComponent(waRefundMessage);
+            const waUrl = `https://wa.me/${CONFIG.whatsappAdminNumber}?text=${encodedText}`;
+
+            window.open(waUrl, '_blank');
+            closeRefundModal();
+            alert("Pengajuan refund telah dikirim ke WhatsApp Admin/n8n. Dana Anda akan segera ditransfer kembali.");
+        }
+
+        function toggleInfoModal() {
+            const modal = document.getElementById('info-modal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
